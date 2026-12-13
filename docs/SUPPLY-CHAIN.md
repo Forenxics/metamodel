@@ -281,6 +281,49 @@ CI now runs 11, 17, 21 and 25.
   still Java 8 (`maven.compiler.source/target = 1.8` is unchanged), so consumers on
   Java 8 are unaffected.
 
+### 6.1 The audited versions have to travel with the published POM
+
+The upgrades in §3 are pinned in the root POM's `dependencyManagement`, and a
+dependencyManagement entry governs a project's **direct** dependencies — for
+this project's build *and* for a consumer's, because the published POM of each
+module names the parent and inherits its management.
+
+It does **not** govern a dependency that arrives *transitively*. The published
+POM of `metamodel-couchdb` declared only the ektorp client of 2016, which asks
+for httpclient 4.3, httpcore 4.3, `jcl-over-slf4j` 1.6.4 and
+`jackson-annotations` 2.6.7. A consumer of the artifact therefore resolved
+**httpclient 4.3** — not the 4.5.14 this project audited and found clean — and
+the `commons-logging` exclusion did not travel with it either.
+
+This was verified, not reasoned about: a scratch project that depends only on
+`io.forenxics.metamodel:metamodel-couchdb:5.3.4-forenxics.1` was resolved with
+`dependency:tree`, before and after. Before the change it showed
+
+```
++- org.ektorp:org.ektorp:jar:1.5.0:compile
+|  +- org.apache.httpcomponents:httpclient:jar:4.3:compile
+|  |  +- org.apache.httpcomponents:httpcore:jar:4.3:compile
+|  +- org.apache.httpcomponents:httpclient-cache:jar:4.3:compile
+|  +- org.slf4j:jcl-over-slf4j:jar:1.6.4:runtime
+|  +- com.fasterxml.jackson.core:jackson-annotations:jar:2.6.7:compile
+```
+
+and after it shows the audited versions, with `commons-logging` gone:
+
+```
++- org.apache.httpcomponents:httpclient:jar:4.5.14:compile
++- org.apache.httpcomponents:httpclient-cache:jar:4.5.14:compile
++- org.apache.httpcomponents:httpcore:jar:4.4.16:compile
++- com.fasterxml.jackson.core:jackson-annotations:jar:2.17.3:compile
++- org.slf4j:jcl-over-slf4j:jar:1.7.36:compile
+```
+
+The module POMs now declare the audited artifacts explicitly — the HTTP client,
+its cache, the Jackson annotations and the SLF4J bridge — so that the published
+POM carries the versions and the exclusions that were audited. The same applies
+to every other module whose published POM would otherwise have declared a
+version that only this build's management was correcting.
+
 ## 7. Source changes the upgrades required
 
 Three upgrades were not drop-in. Each was migrated and verified against the module's
