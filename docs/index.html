@@ -1074,6 +1074,19 @@ footer a{color:var(--primary)}
     are recorded rather than silently skipped — a dependency that is old is a fact; a
     dependency that is old and unexplained is a surprise.
   </p>
+  <p>
+    <b>One finding came out of publishing rather than out of the scan.</b> A
+    <code>dependencyManagement</code> entry governs a project's <em>direct</em> dependencies —
+    for this build, and for a consumer's too, because the published POM of each module names
+    the parent and inherits its management. It does <em>not</em> govern a dependency that
+    arrives transitively. The published POM of <code>metamodel-couchdb</code> declared only
+    the ektorp client of 2016, which asks for httpclient <b>4.3</b>: a consumer of the
+    artifact would have resolved 4.3, not the 4.5.14 this project audited and found clean,
+    and the <code>commons-logging</code> exclusion would not have travelled with it. The
+    module POMs now declare the audited artifacts explicitly, and the finding was verified
+    by resolving the published artifact from a scratch project before and after — see
+    <a href="docs/SUPPLY-CHAIN.md#61-the-audited-versions-have-to-travel-with-the-published-pom">§6.1</a>.
+  </p>
 
   <div class="grid-2">
     <div class="card">
