@@ -37,6 +37,52 @@ under the License.
 			<artifactId>org.ektorp</artifactId>
 			<version>1.5.0</version>
 		</dependency>
+		<!--
+			The HTTP client is declared here, and not left to the ektorp
+			dependency, for two reasons.
+
+			The first is the audited version. The ektorp client of 2016 asks
+			for httpclient 4.3, and the root POM manages it to 4.5.14 - but
+			management only reaches this module's own build. The published POM
+			of the artifact is what a consumer resolves, and it declared only
+			ektorp, so a consumer of this artifact would have got httpclient
+			4.3 rather than the version this project audited and found clean.
+
+			The second is that the exclusions of the managed httpclient - the
+			commons-logging one, in particular - have to travel with it.
+			Declaring it here is what makes them apply downstream.
+		-->
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient-cache</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpcore</artifactId>
+		</dependency>
+		<!--
+			Declared for the same reason as the HTTP client above: the ektorp
+			client of 2016 asks for versions of its own, and a consumer of this
+			artifact resolves them unless this POM says otherwise. The Jackson
+			annotations in particular have to match the Jackson core and
+			databind beside them.
+		-->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>jcl-over-slf4j</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-core</artifactId>

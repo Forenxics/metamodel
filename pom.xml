@@ -574,6 +574,17 @@ under the License.
 				<groupId>org.apache.httpcomponents</groupId>
 				<artifactId>httpclient-cache</artifactId>
 				<version>${httpcomponents.version}</version>
+				<exclusions>
+					<!--
+						The same exclusion as httpclient above: the project
+						uses jcl-over-slf4j as the bridge, and the
+						commons-logging artifact itself is banned.
+					-->
+					<exclusion>
+						<artifactId>commons-logging</artifactId>
+						<groupId>commons-logging</groupId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
