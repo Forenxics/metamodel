@@ -19,9 +19,15 @@
 package org.apache.metamodel;
 
 import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Properties;
 
 import org.apache.metamodel.excel.ExcelConfiguration;
 import org.apache.metamodel.excel.ExcelDataContext;
+import org.bson.Document;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
 
 import junit.framework.TestCase;
 
@@ -43,4 +49,66 @@ public class DataContextFactoryTest extends TestCase {
         assertTrue(dc instanceof ExcelDataContext);
     }
 
+    /**
+     * The legacy MongoDB helper used to produce a data context with no tables
+     * at all when it was called without table definitions: the constructor it
+     * used passed them straight through, and the collections of the database
+     * were never discovered. The helper detects them now.
+     *
+     * <p>
+     * The test uses a database of its own and drops it afterwards. The MongoDB
+     * of the integration tests is shared by the modules, and the legacy
+     * MongoDB module asserts that the database it finds is empty - a test that
+     * leaves a collection behind would break the next run of the build.
+     */
+    public void testCreateMongoDbDataContext() throws Exception {
+        final String hostname = mongodbHostname();
+        if (hostname == null) {
+            System.out.println("!!! WARN !!! the MongoDB helper is ignored\r\n"
+                    + "Configure mongodb.hostname in "
+                    + System.getProperty("user.home")
+                    + "/metamodel-integrationtest-configuration.properties to run this test");
+            return;
+        }
+
+        final String databaseName = "metamodel_full_test";
+        try (MongoClient client = MongoClients.create("mongodb://" + hostname + ":27017")) {
+            client.getDatabase(databaseName).getCollection("my_collection").deleteMany(new Document());
+            client.getDatabase(databaseName).getCollection("my_collection")
+                    .insertOne(new Document("name", "ACME").append("amount", 100));
+        }
+
+        final UpdateableDataContext dc = DataContextFactory.createMongoDbDataContext(hostname, 27017, databaseName,
+                null, null, null);
+        try {
+            assertNotNull(dc);
+            assertTrue("the collection was not found: " + dc.getDefaultSchema().getTableNames(),
+                    dc.getDefaultSchema().getTableNames().contains("my_collection"));
+        } finally {
+            ((java.io.Closeable) dc).close();
+            try (MongoClient client = MongoClients.create("mongodb://" + hostname + ":27017")) {
+                client.getDatabase(databaseName).drop();
+            }
+        }
+    }
+
+    /**
+     * @return the host of the MongoDB to test against, or {@code null} when
+     *         there is none to test against
+     */
+    private String mongodbHostname() {
+        final File file = new File(System.getProperty("user.home"),
+                "metamodel-integrationtest-configuration.properties");
+        if (!file.exists()) {
+            return null;
+        }
+        final Properties properties = new Properties();
+        try (FileReader reader = new FileReader(file)) {
+            properties.load(reader);
+        } catch (IOException e) {
+            return null;
+        }
+        final String hostname = properties.getProperty("mongodb.hostname");
+        return hostname == null || hostname.isEmpty() ? null : hostname;
+    }
 }
