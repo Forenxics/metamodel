@@ -17,7 +17,7 @@ by the Apache Software Foundation in June 2021 and moved to the Attic in
 July 2021. It is not an ASF project and is not endorsed by the ASF.
 
 It carries a security and modernisation audit of the code as it was at the
-last upstream commit. 64 defects were found and fixed - among them an S1 SQL
+last upstream commit. 63 defects were found and fixed - among them an S1 SQL
 injection in the JDBC layer, in which a FROM item alias was rendered
 unquoted and unescaped in the WHERE, GROUP BY, HAVING and ORDER BY clauses -
 and the build, which did not build at all when the audit started, was

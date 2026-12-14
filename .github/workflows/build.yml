@@ -63,6 +63,14 @@ jobs:
       - name: Build and test
         run: mvn -B -ntp clean install
 
+      # The page is a rendering of the register, and the two had drifted: a
+      # row was dropped from the page because its markdown cell had no CWE
+      # column, and the headline of the register did not match the number of
+      # rows in its own table. The checker counts them, so neither can happen
+      # again without the build failing.
+      - name: Check the register against the page
+        run: node docs/check-register.js
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
