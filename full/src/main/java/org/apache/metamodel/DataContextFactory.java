@@ -573,7 +573,10 @@ public class DataContextFactory {
             connectionString.append('/').append(encodeMongoUriComponent(databaseName));
 
             if (tableDefs == null || tableDefs.length == 0) {
-                return new MongoDbDataContext(connectionString.toString(), databaseName);
+                // Without table definitions the collections of the database are
+                // discovered. The alternative is a data context with no tables
+                // at all, which is not a thing a caller can use.
+                return new MongoDbDataContext(connectionString.toString(), databaseName, true);
             }
             return new MongoDbDataContext(connectionString.toString(), databaseName, tableDefs);
         } catch (Exception e) {

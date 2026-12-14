@@ -454,6 +454,12 @@ under the License.
 						<excludes>
 							<exclude>KEYS</exclude>
 							<exclude>**/*.md</exclude>
+							<!--
+								The classpath file the dependency plugin writes into a
+								module directory. It is a build artefact, and it
+								lands in the tree of whoever runs the command.
+							-->
+							<exclude>**/cp.txt</exclude>
 							<exclude>example-metamodel-integrationtest-configuration.properties</exclude>
 							<exclude>travis-metamodel-integrationtest-configuration.properties</exclude>
 							<exclude>**/src/assembly/metamodel-packaged-assembly-descriptor.xml</exclude>

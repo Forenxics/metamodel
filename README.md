@@ -12,7 +12,7 @@
 >
 > What was found and changed:
 >
-> - [`docs/DEFECT-REGISTER.md`](docs/DEFECT-REGISTER.md) - 63 defects, with
+> - [`docs/DEFECT-REGISTER.md`](docs/DEFECT-REGISTER.md) - 64 defects, with
 >   the evidence for each, and the two findings that were **refuted** on
 >   re-verification.
 > - [`docs/AUDIT-BRIEF.md`](docs/AUDIT-BRIEF.md) - the rules the work was
@@ -39,6 +39,16 @@
 > The build was restored and modernised as well: it did not build at all when
 > the audit started, and it is now green on **Temurin 21 and 25** with 1112
 > tests and no failures, against live MongoDB, Cassandra, CouchDB and Neo4j.
+>
+> **The MongoDB adapter can now be opened by name.** It had a data context and
+> a way to build one - the static `createMongoDbDataContext` of the `full`
+> module, and a Spring delegate around it - but no `DataContextFactory`, which
+> is the interface the registry loads. A data context with no factory cannot be
+> opened by name, so MongoDB was reachable only by constructing it in code.
+> There is a `MongoDbDataContextFactory` now, registered under the type
+> `mongodb`, so `type=mongodb` opens a MongoDB the way `type=couchdb` opens a
+> CouchDB. The collections of the database are discovered when they are not
+> declared, and the context owns the client it opens.
 >
 > The ASF asks forks of Attic projects to let them know so that they can link
 > to them - see the note on the

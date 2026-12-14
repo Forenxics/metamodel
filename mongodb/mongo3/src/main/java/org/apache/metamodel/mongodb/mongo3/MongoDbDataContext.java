@@ -144,6 +144,30 @@ public class MongoDbDataContext extends QueryPostprocessDataContext implements U
         this(MongoClients.create(connectionString), databaseName, tableDefs, true);
     }
 
+    /**
+     * Constructs a {@link MongoDbDataContext} that connects to a MongoDB server itself, based on the given connection
+     * string, and detects the schema of the database.
+     * <p>
+     * The client that is created by this constructor is owned by this data context and is closed by
+     * {@link #close()}.
+     * <p>
+     * The other constructor that takes a connection string does not detect anything: without table definitions it
+     * produces a schema with no tables at all, which is a surprising way to fail. A caller that wants the collections
+     * of the database has to ask for them, and the only way to ask is with a database - which this constructor makes.
+     *
+     * @param connectionString the MongoDB connection string, eg. {@code mongodb://localhost:27017}
+     * @param databaseName the name of the database to use
+     */
+    public MongoDbDataContext(String connectionString, String databaseName, boolean detectSchema) {
+        this(MongoClients.create(connectionString), databaseName, detectSchema, true);
+    }
+
+    private MongoDbDataContext(MongoClient mongoClient, String databaseName, boolean detectSchema, boolean owned) {
+        this(mongoClient.getDatabase(databaseName),
+                detectSchema ? detectSchema(mongoClient.getDatabase(databaseName)) : new SimpleTableDef[0],
+                owned ? mongoClient : null);
+    }
+
     private MongoDbDataContext(MongoClient mongoClient, String databaseName, SimpleTableDef[] tableDefs, boolean owned) {
         this(mongoClient.getDatabase(databaseName), tableDefs, owned ? mongoClient : null);
     }
