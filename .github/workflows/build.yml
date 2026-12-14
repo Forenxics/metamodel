@@ -68,6 +68,10 @@ jobs:
       # column, and the headline of the register did not match the number of
       # rows in its own table. The checker counts them, so neither can happen
       # again without the build failing.
+      #
+      # The count of tests is not checked here: this job has no datastores,
+      # so the datastore-backed tests skip and the count is lower. The
+      # integration job checks it, with the datastores it needs.
       - name: Check the register against the page
         run: node docs/check-register.js
 
@@ -143,6 +147,11 @@ jobs:
 
       - name: Integration tests
         run: mvn -B -ntp clean install
+
+      # The count of tests the register states is the count of a build with
+      # the datastores, so it is checked here and not in the ordinary job.
+      - name: Check the register against the page
+        run: node docs/check-register.js --tests
 
       - name: Upload test reports
         if: always()

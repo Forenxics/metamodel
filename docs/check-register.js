@@ -32,10 +32,17 @@
  *   - the headline of the register disagrees with the table below it;
  *   - the page's prose quotes a count the register does not have.
  *
- * Run it with:  node docs/check-register.js
+ * With --tests it also checks the count of tests against the reports of the
+ * build. That count depends on the datastores: a build without them skips the
+ * datastore-backed tests and runs fewer, so the check belongs in the job that
+ * has them - the integration job - and not in the ordinary one.
+ *
+ * Run it with:  node docs/check-register.js [--tests]
  */
 const fs = require('fs');
 const path = require('path');
+
+const checkTests = process.argv.includes('--tests');
 
 const docs = __dirname;
 const register = fs.readFileSync(path.join(docs, 'DEFECT-REGISTER.md'), 'utf8');
@@ -150,13 +157,15 @@ if (!quoted) {
 
 // The count of tests against the reports of the build, when there are any.
 // A fresh checkout has none, and the count is then simply not checked.
-const reported = countTests();
-if (reported !== null) {
-  const stated = register.match(/\*\*(\d+) tests, 0 failures/);
-  if (!stated) {
-    fail('the register does not state how many tests the build has');
-  } else if (Number(stated[1]) !== reported) {
-    fail('the register states ' + stated[1] + ' tests and the build ran ' + reported);
+if (checkTests) {
+  const reported = countTests();
+  if (reported !== null) {
+    const stated = register.match(/\*\*(\d+) tests, 0 failures/);
+    if (!stated) {
+      fail('the register does not state how many tests the build has');
+    } else if (Number(stated[1]) !== reported) {
+      fail('the register states ' + stated[1] + ' tests and the build ran ' + reported);
+    }
   }
 }
 

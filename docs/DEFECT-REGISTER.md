@@ -21,7 +21,7 @@ re-running the test, the entry says so explicitly.
 | New regression tests / test methods | **29 new test classes, ~161 new test methods** |
 | Modules that did not build at all before the audit | **8** (7 missing module directories + the `sugarcrm` dependency deadlock) |
 | Dependency advisories triaged | **342** across 461 resolved artifacts; **23 upgrades applied** and verified clean against OSV |
-| Build toolchain | 2020-era plugins replaced; **green on Temurin 21.0.12 and 25.0.4.1+1 (LTS)**, 30/30 modules, **1118 tests, 0 failures, 0 errors** |
+| Build toolchain | 2020-era plugins replaced; **green on Temurin 21.0.12 and 25.0.4.1+1 (LTS)**, 30/30 modules, **1118 tests, 0 failures, 0 errors** - the count of a build with the live datastores, which is the build the integration job runs |
 | Test suites | all green, 30 of 30 modules, against **live** MongoDB 5.0, Cassandra 4.1, CouchDB 2.3.1 and Neo4j 3.5; **48 tests are skipped** - the ones that need a datastore this project does not run (HBase, Kafka, DynamoDB, HDFS) |
 
 ---
