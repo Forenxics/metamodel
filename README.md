@@ -12,7 +12,7 @@
 >
 > What was found and changed:
 >
-> - [`docs/DEFECT-REGISTER.md`](docs/DEFECT-REGISTER.md) - 64 defects, with
+> - [`docs/DEFECT-REGISTER.md`](docs/DEFECT-REGISTER.md) - 63 defects, with
 >   the evidence for each, and the two findings that were **refuted** on
 >   re-verification.
 > - [`docs/AUDIT-BRIEF.md`](docs/AUDIT-BRIEF.md) - the rules the work was

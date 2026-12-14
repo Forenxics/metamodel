@@ -68,7 +68,7 @@ under the License.
 
 		This is a maintained fork of Apache MetaModel, which the ASF retired in
 		June 2021 and therefore never releases again. It carries the last
-		upstream commit plus a full audit of the library: 64 defects fixed,
+		upstream commit plus a full audit of the library: 63 defects fixed,
 		among them an S1 identifier injection in the JDBC layer, and a build
 		that is green on four JDKs against live datastores. The Java packages
 		are unchanged from upstream, so it is a drop-in replacement; the Maven
