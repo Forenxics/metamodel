@@ -152,12 +152,17 @@ changes ripple into every adapter, so treat them as public API.
 
 ## Per-module runtime floors
 
-The library's bytecode is Java 8, but two things need more at runtime:
+The library's bytecode is Java 8, and **every module of it runs on Java 8** — including the
+Elasticsearch ones. That was not true when this table was first written: it recorded
+`org.elasticsearch:elasticsearch:7.17.28` as Java 11 bytecode and put the Elasticsearch
+modules on Java 11. The jar was measured again class by class and the base of it is
+**7,212 classes at major 52** (Java 8), with a single class at major 55 under
+`META-INF/versions/11` — a multi-release overlay that is served only on Java 11 and
+later, over a Java 8 base class. See `docs/SUPPLY-CHAIN.md` §5.6.
 
 | Module | Needs | Why |
 |---|---|---|
-| `elasticsearch-common`, `elasticsearch-native`, `elasticsearch-rest` | **Java 11** | `org.elasticsearch:elasticsearch:7.17.28` is Java 11 bytecode |
-| everything else | **Java 8** | — |
+| every module, Elasticsearch included | **Java 8** | — |
 | the **test** toolchain | **Java 11** | EasyMock 5.x, and the Elasticsearch test framework |
 
 ## The release branch, and the coordinates

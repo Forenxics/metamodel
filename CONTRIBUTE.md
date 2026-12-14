@@ -6,20 +6,21 @@ This guide will help you get started with Apache MetaModel's development environ
 
 ### Starter issues to work on
 
-If you're looking for a relevant issue to work on, we suggest you to do the following:
+The upstream mailing list and JIRA are closed — the ASF terminated the project on
+16 June 2021, so `dev@metamodel.apache.org` reaches nobody and the JIRA project is
+read-only. Work happens on this repository: open an issue here, or send a pull request.
 
-* Join the @dev mailing list
- * To subscribe, send a mail to dev-subscribe@metamodel.apache.org
- * Afterwards communicate to the list via dev@metamodel.apache.org
-* Check JIRA for the [issues with the 'starter' label](https://issues.apache.org/jira/issues/?jql=project%20%3D%20METAMODEL%20AND%20labels%20%3D%20starter).
-* If you have something else on your mind, make yourself heard on the @dev mailing list.
+* Take an issue from this repository's tracker, or open one.
+* If you have something else on your mind, open an issue describing it.
+* A security problem is **not** an issue: report it privately as
+  [SECURITY.md](SECURITY.md) says.
 
 ### Build the code
 
 Fork and clone the repository:
 
 ```
-> git clone https://git-wip-us.apache.org/repos/asf/metamodel.git MetaModel
+> git clone https://github.com/Forenxics/metamodel.git MetaModel
 ```
 
 Try your first build:
@@ -31,14 +32,13 @@ Try your first build:
 
 ### Report issues and ideas
 
-Please use our [JIRA system](https://issues.apache.org/jira/browse/METAMODEL) to report issues and ideas that you might work on. This is a great way to bounce ideas and get input to your contributions.
+Please open an issue on this repository. That is a great way to bounce ideas and get
+input to your contributions.
 
 ### Submitting your patch
 
-When submitting your patch, keep in mind that it should be easy for others to review. For this reason we have two preferred ways to submit a patch - you can select the approach that fits you the best:
-
- * Use "git diff" to make a .patch file and submit it via our [Review Board](https://reviews.apache.org/groups/metamodel/).
- * Fork our [GitHub mirror](https://github.com/apache/metamodel) and post a [Pull Request](https://github.com/apache/metamodel/pulls).
+When submitting your patch, keep in mind that it should be easy for others to review. Fork
+this repository and post a [Pull Request](https://github.com/Forenxics/metamodel/pulls).
 
 ### About tests
 

@@ -167,7 +167,7 @@ was therefore checked against the class-file major version of its jar:
 | `spring-*` 5.3.39 | 52 | **yes** |
 | `spring-*` 6.2.19 | 61 | no (Java 17, and `javax` → `jakarta`) |
 | `commons-lang3` 3.18.0 | 52 | **yes** |
-| `elasticsearch` 7.17.28 | 55 | no (Java 11) |
+| `elasticsearch` 7.17.28 | 52 (base) + 1 multi-release overlay at 55 | **yes** — corrected, see §5.6 |
 | `transport` client 7.17.28 | 52 | **yes** |
 | `hbase-client` 2.4.17 | 52 | **yes** |
 | `mongodb-driver-sync` 4.11.1 | 52 | **yes** |
@@ -182,7 +182,7 @@ was therefore checked against the class-file major version of its jar:
 | `hsqldb` 1.8.0.10 → **2.7.4** | OSV-clean, Java 8. Two surprises: the 2.x line moved **groupId** from `hsqldb` to `org.hsqldb`, and it pulls in `javax.xml.stream:stax-api:1.0-2`, which the Apache parent POM bans outright — excluded, since the JDK supplies StAX itself. Then the decisive one: **HSQLDB 2.x removed the `res:` script mechanism** that MetaModel's 1 MB `metamodel.script` fixture is loaded through — the driver answers `Database does not exists: /metamodel` | **Reverted to 1.8.0.10.** 1.8.0.10 carries no known advisories, and the upgrade would have cost a test-fixture rewrite for no security benefit. The exclusion of `stax-api` is kept, because that artifact really does come from `hadoop-common` |
 | `hbase-client` 2.1.1 → **2.4.17** | OSV-clean, Java 8. MetaModel uses **18** HBase types, all in `org.apache.hadoop.hbase.client` / `.filter` / `.util.Bytes` / `TableName` — stable across the 2.x line | **Applied** |
 | `spring` 5.2.2.RELEASE → **5.3.39** | The advisories that remain on 5.3.39 are in `DataBinder` (case-sensitive match), `AntPathMatcher` (DoS), annotation-detection authorization, `JavaScriptUtils` XSS, script view templates and SSE. **MetaModel's spring module imports exactly four Spring types**: `FactoryBean`, `@Autowired`, and two `spring-test` classes. None of the vulnerable components are on the code path. Reaching OSV-clean Spring would mean 6.2.19+ = Java 17 + `javax`→`jakarta`, a breaking change for every consumer, to fix advisories that cannot be triggered | **Applied at 5.3.39**; the residue is documented as unreachable, and `spring-context` — declared but not imported — is kept because the module's `FactoryBean` has to be usable in a Spring context |
-| `elasticsearch` 7.3.1 → **7.17.28** | OSV-clean; 7.3.1 carries CVE-2023-46673, CVE-2023-31418 and CVE-2023-49921, all **server-side** Elasticsearch issues. The 7.17 client is the last release before the 8.x removals, so the API churn is deprecations rather than deletions. The `elasticsearch` artifact itself is Java 11 bytecode, so **this module now requires Java 11 at runtime** while the rest of MetaModel stays on Java 8 | **Applied**, with the Java 11 runtime requirement of the `elasticsearch` module documented |
+| `elasticsearch` 7.3.1 → **7.17.28** | OSV-clean; 7.3.1 carries CVE-2023-46673, CVE-2023-31418 and CVE-2023-49921, all **server-side** Elasticsearch issues. The 7.17 client is the last release before the 8.x removals, so the API churn is deprecations rather than deletions. **The upgrade also changed the licence, and that is recorded in §5.6 — it was not part of the advisory triage that this row records** | **Applied**, with the licence change of §5.6 recorded |
 | `cassandra-driver-core` 3.6.0 → **3.11.5** | Every 3.x and 4.x version is OSV-clean, so this is currency rather than security. The 4.x line is not a version bump but a **package migration** (`com.datastax.driver.core` → `com.datastax.oss.driver.api.core`) that changes the **public constructor** `CassandraDataContext(Cluster, …)` to `CassandraDataContext(CqlSession, …)` — a breaking API change for consumers — and the module's only test harness (embedded Cassandra) is `Assume`-skipped on JDK 9+, so a 4.x migration could be compiled but **not verified** | **Applied at 3.11.5** (last 3.x, no API break). The 4.x migration is specified in §5.3 |
 | `neo4j-java-driver` | **The dependency is not used.** The `neo4j` module talks JSON over HTTP with `httpclient` and `jackson-datatype-json-org`; it has no Neo4j driver dependency at all | **Nothing to do** |
 | `mongo-java-driver` 3.1.0 / 2.14.0 | Both are OSV-clean, so there is no advisory pressure. `mongo2` uses the legacy `com.mongodb.Mongo` / `DB` / `DBCollection` API, which was **removed in 3.0**, so that module cannot move to a 3.x or 4.x driver without a rewrite. `mongo3` uses `com.mongodb.client.*` plus `MongoClient` and `DB`, which 4.x also removed | **Left alone** — a documented migration, not a version bump |
@@ -228,9 +228,15 @@ against the Java 8 API and not against whatever JDK happens to run the build.
 
 Two consequences are worth making explicit for downstream users:
 
-* The `elasticsearch` module needs **Java 11 or later at runtime**, because
-  `org.elasticsearch:elasticsearch:7.17.28` is Java 11 bytecode. Every other module
-  still runs on Java 8.
+* **Every module of the library runs on Java 8, including `elasticsearch`.** That was
+  not true when this report was first written: it recorded the `elasticsearch` artifact
+  as Java 11 bytecode and told consumers that module needed Java 11 at runtime. The
+  jar was measured again class by class, and the base of
+  `org.elasticsearch:elasticsearch:7.17.28` is **7,212 classes at major 52** — Java 8 —
+  with a single class at major 55 under `META-INF/versions/11`. A multi-release jar
+  serves that overlay only on Java 11 and later, and the Java 8 base class otherwise,
+  so the module does not raise the floor. The earlier claim was wrong and is corrected
+  in §5.6.
 * The **test** toolchain already required Java 11 (EasyMock 5.x), so no consumer is
   affected by that.
 
@@ -269,6 +275,61 @@ Two findings only surfaced by actually running on JDK 25:
 The build is verified green on **Temurin 21.0.12** and **Temurin 25.0.4.1+1 (LTS)**, and
 CI now runs 11, 17, 21 and 25.
 
+### 5.6 Two corrections the triage of §5.2 did not catch
+
+The upgrade table above was built from advisories and bytecode levels. Two things about
+it were wrong, and both were found later, by reading the artefacts themselves rather
+than the records about them. They are recorded here rather than quietly amended,
+because a supply-chain report that is only ever correct the first time is not a
+supply-chain report.
+
+**The Elasticsearch upgrade changed the licence of the dependency set.**
+
+| Artefact | Version | In-jar `META-INF/LICENSE.txt` | POM `<licenses>` | ASF category |
+|---|---|---|---|---|
+| `org.elasticsearch:elasticsearch` | 7.3.1 | **Apache License 2.0** | Apache-2.0 | **A** |
+| `org.elasticsearch:elasticsearch-core` | 7.3.1 | **Apache License 2.0** | Apache-2.0 | **A** |
+| `org.elasticsearch.client:transport` | 7.3.1 | **Apache License 2.0** | Apache-2.0 | **A** |
+| `org.elasticsearch.client:elasticsearch-rest-high-level-client` | 7.3.1 | **Apache License 2.0** | Apache-2.0 | **A** |
+| `org.elasticsearch:elasticsearch` | **7.17.28** | **Server Side Public License, VERSION 1** (656 lines) | Elastic License 2.0 + SSPL v1 | **X** |
+| `org.elasticsearch:elasticsearch-core` | **7.17.28** | SSPL v1 | Elastic License 2.0 + SSPL v1 | **X** |
+| `org.elasticsearch.client:transport` | **7.17.28** | SSPL v1 | Elastic License 2.0 + SSPL v1 | **X** |
+| `org.elasticsearch.client:elasticsearch-rest-high-level-client` | **7.17.28** | SSPL v1 | **Elastic License 2.0 only** — the POM omits the SSPL the jar ships | **X** |
+| `org.elasticsearch.client:elasticsearch-rest-client` | 7.17.28 | **Apache License 2.0** | Apache-2.0 | **A** |
+
+The last row is the important one: the **low-level** REST client is Apache-2.0 at
+7.17.28 as well. The Apache-2.0 line did not disappear with the 7.x upgrade — it
+moved to a different artefact.
+
+What this means:
+
+* The security upgrade was right. 7.3.1 carries CVE-2023-46673 (CVSS 7.5, high) and
+  two other server-side Elasticsearch issues, and 7.17.28 is outside every one of
+  their ranges. Reverting to 7.3.1 to recover a licence is not an option.
+* But the upgrade converted a **Category A** dependency set into a **Category X** one.
+  The ASF's category list names the Server Side Public License version 1 explicitly as
+  a licence that may not be included within an Apache product.
+* `full/src/assembly/metamodel-packaged-assembly-descriptor.xml` copies every runtime
+  jar into the binary distribution's `/lib`, so **the binary zip would ship the SSPL
+  jars verbatim**. Any Apache-licensed distribution has to change both that
+  descriptor and `full/pom.xml`.
+* Three routes out, in increasing order of work: re-base the Elasticsearch adapters
+  on the Apache-2.0 `elasticsearch-rest-client` alone; mark the Elasticsearch modules
+  `provided` or optional, which ASF policy permits for a dependency that supports an
+  optional feature; or drop the Elasticsearch modules from a licensed distribution.
+* **This does not touch the 64 defects in the register.** The identifier injection,
+  the XXE exposures and the deserialisation defects are in MetaModel's own code, and
+  they are fixed. Only the Elasticsearch adapters are affected by the licence question.
+
+**The Elasticsearch module was never Java 11.**
+
+The table in §5.1 recorded `elasticsearch` 7.17.28 as class-file major 55, on the
+strength of the artifact's manifest and its version history. The jar was opened and
+every class was read: **7,212 classes at major 52**, and one class
+(`org.elasticsearch.monitor.jvm.JvmPid`) at major 55 under `META-INF/versions/11` —
+a multi-release overlay, served only on Java 11 and later, over a Java 8 base class.
+The module therefore runs on Java 8, like every other module of the library, and the
+§5.4 statement that it needed Java 11 at runtime was wrong.
 
 ## 6. Enforcement going forward
 

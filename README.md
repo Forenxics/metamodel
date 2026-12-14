@@ -97,13 +97,18 @@ MetaModel is a data access framework, providing a common interface for explorati
 
 ### Mailing lists
 
- * Developer list:  dev@metamodel.apache.org
- * User list:  user@metamodel.apache.org
- * Commits list:    commits@metamodel.apache.org
+The mailing lists below are the **upstream project's**, and the project was
+terminated on 16 June 2021 — the lists are closed and the addresses no longer
+reach anyone. Issues are taken on this repository, and a security problem is
+reported privately as [SECURITY.md](SECURITY.md) says.
+
+ * Developer list:  dev@metamodel.apache.org (closed)
+ * User list:  user@metamodel.apache.org (closed)
+ * Commits list:    commits@metamodel.apache.org (closed)
 
 ### Website
 
-http://metamodel.apache.org/
+http://metamodel.apache.org/ (archived; the site is not maintained either)
 
 ### Documentation
 

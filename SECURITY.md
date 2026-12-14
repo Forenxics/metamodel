@@ -4,13 +4,35 @@
 
 Please **do not** open a public GitHub issue for a security problem.
 
-Report vulnerabilities privately through the Apache Software Foundation's
-vulnerability reporting process at <https://www.apache.org/security/>, or by
-contacting the MetaModel project directly at `dev@metamodel.apache.org`.
+**This fork has its own reporting channel, and the ASF one no longer applies to it.**
+The ASF terminated the MetaModel project by board resolution on 16 June 2021 and moved
+it to the Attic; `dev@metamodel.apache.org` and the ASF vulnerability process served
+that project and no longer serve this fork. Report a vulnerability here through
+**GitHub Security Advisories** on this repository, or by contacting the maintainers
+directly.
 
 Include: the affected module and version, a description of the issue, the
 input that triggers it, and the impact. Please do not include exploit code in
 public channels.
+
+## What was fixed here, and what the world knows about it
+
+The 64 defects in `docs/DEFECT-REGISTER.md` are fixed in this fork. **None of them was
+ever assigned a CVE or a GHSA**, because the ASF retired the project in June 2021 — before
+any advisory was issued — and the archive it left behind is empty: MITRE NVD returns zero
+results for the project, the GitHub Advisory Database returns an empty list for every
+MetaModel artefact, and the ASF's own project advisories page has no MetaModel entry at all.
+
+That has two consequences worth stating plainly:
+
+* **The fork is ahead of the advisory record, not behind it.** There is no advisory ID to
+  point a consumer at, so a consumer cannot check for a CVE to decide whether they need
+  this fork. The S1 identifier injection in the JDBC layer, the XXE exposures in the file
+  and SOAP adapters, and the unrestricted deserialisation were real, and they were
+  invisible to every database that tracks vulnerabilities.
+* **The fixes have never been announced to anyone.** The people still running 5.3.3 do not
+  know. That is a disclosure problem, not a publishing one, and it is the reason the
+  Attic page asks a fork to say so.
 
 ## Supported versions
 
