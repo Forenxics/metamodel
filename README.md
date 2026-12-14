@@ -37,7 +37,7 @@
 > `org.apache.metamodel.query.Query#clone()`.
 >
 > The build was restored and modernised as well: it did not build at all when
-> the audit started, and it is now green on **Temurin 21 and 25** with 1112
+> the audit started, and it is now green on **Temurin 21 and 25** with 1118
 > tests and no failures, against live MongoDB, Cassandra, CouchDB and Neo4j.
 >
 > **The MongoDB adapter can now be opened by name.** It had a data context and

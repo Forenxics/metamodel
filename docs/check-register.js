@@ -148,6 +148,77 @@ if (!quoted) {
   }
 }
 
+// The count of tests against the reports of the build, when there are any.
+// A fresh checkout has none, and the count is then simply not checked.
+const reported = countTests();
+if (reported !== null) {
+  const stated = register.match(/\*\*(\d+) tests, 0 failures/);
+  if (!stated) {
+    fail('the register does not state how many tests the build has');
+  } else if (Number(stated[1]) !== reported) {
+    fail('the register states ' + stated[1] + ' tests and the build ran ' + reported);
+  }
+}
+
+/**
+ * @return the number of tests the reports of the build account for, or
+ *         {@code null} when there are no reports to count
+ */
+function countTests() {
+  const reports = [];
+  const walk = directory => {
+    let entries;
+    try {
+      entries = fs.readdirSync(directory, { withFileTypes: true });
+    } catch (e) {
+      return;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) {
+        continue;
+      }
+      const path = directory + '/' + entry.name;
+      if (entry.name === 'surefire-reports') {
+        reports.push(path);
+      } else if (entry.name !== '.git') {
+        walk(path);
+      }
+    }
+  };
+  walk(path.dirname(docs));
+
+  let total = 0;
+  let failures = 0;
+  let errors = 0;
+  for (const directory of reports) {
+    for (const name of fs.readdirSync(directory)) {
+      if (!name.startsWith('TEST-') || !name.endsWith('.xml')) {
+        continue;
+      }
+      const xml = fs.readFileSync(directory + '/' + name, 'utf8');
+      const tests = /tests="(\d+)"/.exec(xml);
+      const failed = /failures="(\d+)"/.exec(xml);
+      const errored = /errors="(\d+)"/.exec(xml);
+      if (tests) {
+        total += Number(tests[1]);
+      }
+      if (failed) {
+        failures += Number(failed[1]);
+      }
+      if (errored) {
+        errors += Number(errored[1]);
+      }
+    }
+  }
+  if (total === 0) {
+    return null;
+  }
+  if (failures || errors) {
+    fail('the build reports ' + failures + ' failures and ' + errors + ' errors');
+  }
+  return total;
+}
+
 if (failures.length) {
   console.error('\nthe register and the page disagree:');
   for (const failure of failures) {
