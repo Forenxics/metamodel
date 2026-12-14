@@ -20,7 +20,7 @@ under the License.
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<parent>
 		<artifactId>metamodel</artifactId>
-		<groupId>io.forenxics.metamodel</groupId>
+		<groupId>com.forenxics.metamodel</groupId>
 		<version>5.3.4-forenxics.1</version>
 	</parent>
 	<modelVersion>4.0.0</modelVersion>
@@ -76,6 +76,29 @@ under the License.
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
+					<!--
+						The archive is not attached to the artefact, and that is a
+						licence decision rather than a packaging one.
+						
+						The archive is the binary distribution: it copies every runtime
+						jar of every adapter into one zip, and among those jars are the
+						Elasticsearch ones, whose licence is the Server Side Public
+						License and the Elastic License - not the Apache License that
+						this fork's own code carries. An attached archive would be
+						hosted on Maven Central, which is redistribution of code this
+						project has no right to re-license.
+						
+						The adapters themselves are a different matter, and they are
+						published: an adapter declares a dependency on the
+						Elasticsearch client, and a dependency declaration is not a
+						distribution - the client is fetched from Central under
+						Elastic's own coordinates. The archive is the one artefact
+						that copies the bytes, so the archive is the one that is not
+						attached.
+						
+						The zip is still built, and it is still useful locally.
+					-->
+					<attach>false</attach>
 					<descriptors>
 						<descriptor>src/assembly/metamodel-packaged-assembly-descriptor.xml</descriptor>
 					</descriptors>
@@ -126,107 +149,107 @@ under the License.
 	</build>
 	<dependencies>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-cassandra</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-couchdb</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-csv</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-excel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-neo4j</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-fixedwidth</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-hadoop</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-dynamodb</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-hbase</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-jdbc</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-json</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-mongodb-mongo3</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-openoffice</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-pojo</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-salesforce</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-sugarcrm</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-xml</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-arff</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-elasticsearch-rest</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-elasticsearch-native</artifactId>
 			<version>${project.version}</version>
 		</dependency>

@@ -55,7 +55,7 @@
 > [MetaModel page in the Attic](https://attic.apache.org/projects/metamodel.html).
 >
 > **Publishing.** The Maven coordinates of this repository are its own:
-> `io.forenxics.metamodel`, with the artifactIds lowercased (`metamodel-core`
+> `com.forenxics.metamodel`, with the artifactIds lowercased (`metamodel-core`
 > and not `MetaModel-core`) and the version `5.3.4-forenxics.1`. The ASF owns
 > `org.apache.metamodel` and Maven Central requires a lowercase artifactId, so
 > the coordinate had to change; the **Java packages are unchanged**, which
@@ -71,21 +71,32 @@
 > publishing plugin that uploads them as one bundle. What it cannot carry is
 > the credential. To publish:
 >
-> 1. Own the domain behind the groupId, or use one you do. `io.forenxics.*`
->    needs proof of `forenxics.com`; `com.forenxics.*` needs the same;
->    `io.github.<account>` needs proof of the GitHub account.
-> 2. Create a Sonatype Central Portal account and a namespace for the
->    groupId, and prove the domain with the TXT record it asks for.
-> 3. Generate a GPG key, and put the passphrase in a `settings.xml` with a
->    `<server>` of id `central` — the id the build refers to. Nothing secret
->    belongs in this repository.
-> 4. `mvn -B clean deploy` from the root of the release branch.
+> 1. Own the domain behind the groupId. The Portal proves ownership of a
+>    domain with a DNS TXT record, and it checks the domain whose **exact
+>    reverse** is the groupId — so `forenxics.com` proves `com.forenxics`,
+>    and a registered `com.forenxics` covers every groupId under it,
+>    `com.forenxics.metamodel` among them. `io.forenxics.*` would ask for
+>    `forenxics.io` instead, which is a different domain entirely.
+> 2. Create a Sonatype Central Portal account, register the `com.forenxics`
+>    namespace, and put the TXT record it gives you on `forenxics.com`.
+>    The record is on the exact domain, not a subdomain of it.
+> 3. Generate a GPG key and put its **public** key on `keyserver.ubuntu.com`
+>    — the Portal fetches the key from there, and there is no key-upload
+>    page. The **passphrase** goes in the `MAVEN_GPG_PASSPHRASE` environment
+>    variable, and the **token** goes in a `settings.xml` with a `<server>` of
+>    id `central` — the id the build refers to. They are different secrets
+>    and they do not go in the same place. Nothing secret belongs in this
+>    repository.
+> 4. `mvn -B -DcentralPublish clean deploy` from the root of the release
+>    branch. The profile switches on the signing and the POM flattening that
+>    a publication needs and an ordinary build does not.
 > 5. Read the validation result in the portal before it goes live.
 >    `autoPublish` is off for exactly that reason.
 >
 > The build is `mvn clean install`; the deployment is the same reactor with
 > `deploy` in place of `install`, and the publishing plugin is already wired
-> into the root POM with `autoPublish` off.
+> into the root POM with `autoPublish` off. `docs/PUBLISHING.md` is the
+> runbook, with every step and what each one looks like when it goes wrong.
 
 ## Apache MetaModel
 

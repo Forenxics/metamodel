@@ -173,7 +173,7 @@ coordinates of the publication:
 
 | | `master` | `release/5.3.4-forenxics.1` |
 |---|---|---|
-| groupId | `org.apache.metamodel` | `io.forenxics.metamodel` |
+| groupId | `org.apache.metamodel` | `com.forenxics.metamodel` |
 | artifactId | `MetaModel-core` | `metamodel-core` |
 | version | `5.3.4-SNAPSHOT` | `5.3.4-forenxics.1` |
 | Java packages | `org.apache.metamodel.*` | `org.apache.metamodel.*` — **unchanged** |
@@ -194,7 +194,7 @@ Two of those are forced and one is deliberate:
 
 The consequence is that a consumer could end up with **both** the ASF's
 `org.apache.metamodel:MetaModel-core` and the fork's
-`io.forenxics.metamodel:metamodel-core` on one classpath, and the older
+`com.forenxics.metamodel:metamodel-core` on one classpath, and the older
 classes might win. The fix for that is a coordinate change, and the fork's
 consumers have a test that catches it — `MetaModelVersionTest` reads the
 version of the MetaModel that actually won the classpath and fails when it is

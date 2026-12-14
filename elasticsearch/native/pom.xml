@@ -12,7 +12,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<parent>
 		<artifactId>metamodel-elasticsearch</artifactId>
-		<groupId>io.forenxics.metamodel</groupId>
+		<groupId>com.forenxics.metamodel</groupId>
 		<version>5.3.4-forenxics.1</version>
 	</parent>
 	<modelVersion>4.0.0</modelVersion>
@@ -21,13 +21,13 @@
 	<name>MetaModel module for ElasticSearch via native (Node or Transport) client</name>
 	<dependencies>
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>io.forenxics.metamodel</groupId>
+			<groupId>com.forenxics.metamodel</groupId>
 			<artifactId>metamodel-elasticsearch-common</artifactId>
 			<version>${project.version}</version>
 		</dependency>

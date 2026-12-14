@@ -56,7 +56,21 @@ under the License.
 		<developerConnection>scm:git:https://github.com/Forenxics/metamodel.git</developerConnection>
 		<tag>HEAD</tag>
 	</scm>
-	<groupId>io.forenxics.metamodel</groupId>
+	<!--
+		The groupId of the publication.
+		
+		The Central Portal proves ownership of a domain with a DNS TXT record, and
+		it checks the domain whose exact reverse is the groupId. A groupId of
+		"io.forenxics.metamodel" would ask for "forenxics.io", which is not the
+		domain this fork owns - forenxics.io does not even resolve.
+		"forenxics.com" reverses to "com.forenxics", so that is the namespace to
+		register, and a registered "com.forenxics" covers every groupId under it,
+		"com.forenxics.metamodel" among them.
+		
+		Nothing has been published under the earlier coordinates, so this breaks
+		no consumer.
+	-->
+	<groupId>com.forenxics.metamodel</groupId>
 	<artifactId>metamodel</artifactId>
 	<version>5.3.4-forenxics.1</version>
 	<name>Apache MetaModel (maintained fork)</name>
@@ -132,6 +146,20 @@ under the License.
 		<url>http://www.apache.org/</url>
 	</organization>
 	<developers>
+		<!--
+			The maintainer of this fork. The Portal's metadata rule wants a
+			developer with a name, an email, an organization and an
+			organizationUrl; the people below are the upstream project's, and
+			they stay as they are, because they are where this code was written.
+		-->
+		<developer>
+			<id>forenxics</id>
+			<name>Forenxics</name>
+			<email>noreply@forenxics.com</email>
+			<organization>Forenxics</organization>
+			<organizationUrl>https://forenxics.com</organizationUrl>
+			<url>https://github.com/Forenxics</url>
+		</developer>
 		<developer>
 			<id>kaspersor</id>
 			<name>Kasper Sørensen</name>
@@ -438,9 +466,12 @@ under the License.
 					release in one go.
 
 					The credentials live in the settings.xml, not here: the
-					`central` server id refers to a <server> with a
-					username and a passphrase for the GPG key. Nothing in
-					this repository is a secret.
+					`central` server id refers to a <server> whose username
+					is the portal user name and whose password is the portal
+					user token. The GPG passphrase is a different secret and
+					does not belong there - the signing plugin below reads it
+					from the MAVEN_GPG_PASSPHRASE environment variable. Nothing
+					in this repository is a secret.
 				-->
 				<groupId>org.sonatype.central</groupId>
 				<artifactId>central-publishing-maven-plugin</artifactId>
@@ -1034,6 +1065,86 @@ under the License.
 							-->
 							<argLine>@{argLine} -Xmx1g -XX:ErrorFile=target/hs_err_pid%p.log --add-opens java.base/java.lang=ALL-UNNAMED -Dtests.security.manager=false</argLine>
 						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<!--
+			The publication profile.
+
+			Two things are needed to publish and are not needed to build, so they
+			live here and are switched on by a property. An ordinary build never
+			signs anything and never flattens a POM; the publication build does
+			both. The command is:
+
+			    mvn -B -DcentralPublish clean deploy
+
+			Flattening: the Portal reads the POM of a module as it is written to
+			disk, and this reactor inherits its groupId and its version from
+			this parent. A raw child POM therefore carries no coordinates of its
+			own, and the Portal rejects a deployment whose POM does not say which
+			artefact it is. The flattened POM resolves the inheritance and says
+			it.
+
+			Signing: the Portal requires every file it hosts to be signed, and the
+			publishing plugin does not sign - it uploads. The passphrase is read
+			from the MAVEN_GPG_PASSPHRASE environment variable, which is what
+			the signing plugin recommends for a batch build; its `passphrase`
+			parameter and the `gpg.passphrase` setting are deprecated because
+			they leak the secret. The agent is switched off, because in a
+			non-interactive build the agent may only hand over a password it has
+			cached, and nothing caches it here.
+		-->
+		<profile>
+			<id>central-publish</id>
+			<activation>
+				<property>
+					<name>centralPublish</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>flatten-maven-plugin</artifactId>
+						<version>1.10.1</version>
+						<configuration>
+							<flattenMode>ossrh</flattenMode>
+						</configuration>
+						<executions>
+							<execution>
+								<id>flatten</id>
+								<phase>process-resources</phase>
+								<goals>
+									<goal>flatten</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>flatten.clean</id>
+								<phase>clean</phase>
+								<goals>
+									<goal>clean</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<version>3.2.8</version>
+						<executions>
+							<execution>
+								<id>sign-artifacts</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+								<configuration>
+									<useAgent>false</useAgent>
+									<passphraseEnvName>MAVEN_GPG_PASSPHRASE</passphraseEnvName>
+								</configuration>
+							</execution>
+						</executions>
 					</plugin>
 				</plugins>
 			</build>

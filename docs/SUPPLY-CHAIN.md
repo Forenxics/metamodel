@@ -357,7 +357,7 @@ for httpclient 4.3, httpcore 4.3, `jcl-over-slf4j` 1.6.4 and
 the `commons-logging` exclusion did not travel with it either.
 
 This was verified, not reasoned about: a scratch project that depends only on
-`io.forenxics.metamodel:metamodel-couchdb:5.3.4-forenxics.1` was resolved with
+`com.forenxics.metamodel:metamodel-couchdb:5.3.4-forenxics.1` was resolved with
 `dependency:tree`, before and after. Before the change it showed
 
 ```
