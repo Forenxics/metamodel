@@ -8,3 +8,5 @@ target/
 *.ipr
 *.iws
 /.tools/
+# the classpath file the dependency plugin writes into the module directory
+cp.txt
